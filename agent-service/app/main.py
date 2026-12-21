@@ -5,9 +5,9 @@ from contextlib import asynccontextmanager
 from fastapi.responses import JSONResponse
 
 from app.core.exceptions import ApplicationError
-
+from app.agents.insurance_advisor import init_insurance_agent
 import  sys
-
+from app.modules.chat.router import router as chat_router
 from app.modules.product.router import router as product_router
 from app.modules.chat_thread.router import router as chat_thread_router
 from app.core.config import settings
@@ -33,6 +33,9 @@ async def lifespan(app: FastAPI):
         await check_database()
         # 2.初始化Checkpointer
         checkpointer = await init_checkpointer()
+        # 3.初始化保险顾问Agent
+        app.state.agent = init_insurance_agent(checkpointer)
+
         yield
     finally:
         logger.info("应用关闭中... ")
@@ -49,7 +52,7 @@ app = FastAPI(
 # 创建 app 后注册路由
 app.include_router(product_router)
 app.include_router(chat_thread_router)
-
+app.include_router(chat_router)
 
 @app.get("/health", summary="健康检测接口")
 async def health_check() -> dict[str, str]:
