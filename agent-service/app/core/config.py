@@ -68,7 +68,13 @@ class LLMSettings(EnvSettings):
     api_key: str = Field(alias="DEEPSEEK_API_KEY")
     chat_model: str = Field(alias="CHAT_MODEL", default="deepseek-v4-flash")
     dashscope_api_key: str = Field(alias="DASHSCOPE_API_KEY")
-    dashscope_base_url: str = Field(alias="DASHSCOPE_BASE_URL")
+    # 百炼 OpenAI 兼容模式地址（不是 MaaS 网关，网关不转发 /chat/completions）
+    dashscope_base_url: str = Field(
+        alias="DASHSCOPE_BASE_URL",
+        default="https://dashscope.aliyuncs.com/compatible-mode/v1",
+    )
+    # 百炼对话模型名：qwen-plus / qwen-flash / deepseek-v4.1-flash 等
+    dashscope_chat_model: str = Field(alias="DASHSCOPE_CHAT_MODEL", default="qwen-plus")
 
 class LoggingSettings(EnvSettings):
     """日志相关配置"""

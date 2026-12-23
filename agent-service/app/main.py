@@ -6,10 +6,12 @@ from fastapi.responses import JSONResponse
 
 from app.core.exceptions import ApplicationError
 from app.agents.insurance_advisor import init_insurance_agent
+
 import  sys
 from app.modules.chat.router import router as chat_router
 from app.modules.product.router import router as product_router
 from app.modules.chat_thread.router import router as chat_thread_router
+
 from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
 import uvicorn
@@ -28,6 +30,7 @@ async def lifespan(app: FastAPI):
     logger.info(f"【{settings.app.name}】应用启动中...")
     from app.infra.database import check_database, close_database
     from app.infra.checkpointer import init_checkpointer, close_checkpointer
+    from app.modules.rag import close_rag  # 导入模块就会初始化
     try:
         # 1.检查业务数据库连接
         await check_database()
@@ -39,9 +42,11 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         logger.info("应用关闭中... ")
-        # 3.关闭Checkpointer连接池
+        # 1.关闭RAG资源
+        close_rag()
+        # 2.关闭Checkpointer连接池
         await close_checkpointer()
-        # 4.关闭SQLAlchemy连接池
+        # 3.关闭SQLAlchemy连接池
         await close_database()
 
 app = FastAPI(
@@ -62,7 +67,6 @@ async def health_check() -> dict[str, str]:
 
 @app.exception_handler(ApplicationError)
 async def handle_application_error(
-    request: Request,
     exc: ApplicationError, # 捕获到的异常（这里用自定义异常基类捕获，所有业务异常都会匹配到）
 ) -> JSONResponse:
     return JSONResponse(
