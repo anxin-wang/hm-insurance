@@ -33,6 +33,8 @@ retriever = ParentChunkRetriever(_vector_store)
 def close_rag() -> None:
     """关闭RAG组件"""
     pipeline.close()
-    _vector_store.client.close()
+    # PGVector 内部自建了 SQLAlchemy 引擎，释放连接池即可
+    if _vector_store._engine is not None:
+        _vector_store._engine.dispose()
 
 __all__ = ['pipeline', 'retriever', 'close_rag']

@@ -183,3 +183,4 @@ cython_debug/
 /agent-service/.idea
 /agent-service/notebooks
 /frontend/node_modules
+/agent-service/docs

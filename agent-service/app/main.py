@@ -4,8 +4,9 @@ from contextlib import asynccontextmanager
 
 from fastapi.responses import JSONResponse
 
+from app.agents.orchestrator import init_main_orchestrator
 from app.core.exceptions import ApplicationError
-from app.agents.insurance_advisor import init_insurance_agent
+
 
 import  sys
 from app.modules.chat.router import router as chat_router
@@ -36,8 +37,9 @@ async def lifespan(app: FastAPI):
         await check_database()
         # 2.初始化Checkpointer
         checkpointer = await init_checkpointer()
-        # 3.初始化保险顾问Agent
-        app.state.agent = init_insurance_agent(checkpointer)
+        # 3.初始化主Agent
+        # app.state.agent = init_insurance_agent(checkpointer)
+        app.state.agent = await init_main_orchestrator(checkpointer)
 
         yield
     finally:
