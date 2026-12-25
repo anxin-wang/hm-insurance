@@ -2,6 +2,7 @@ from typing import NotRequired
 
 from langchain.chat_models import init_chat_model
 from langchain_core.messages import AIMessage, SystemMessage
+from langchain_core.runnables import RunnableConfig
 from langgraph.graph import StateGraph
 
 from app.agents.schemas import InsuranceAgentState
@@ -45,6 +46,7 @@ class ChitchatAgent:
     async def handle_chitchat(
         self,
         state: ChitchatState,
+        config: RunnableConfig,
     ) -> dict:
         count = state.get("chitchat_count", 0)
 
@@ -62,7 +64,8 @@ class ChitchatAgent:
             }
 
         response = await self.model.ainvoke(
-            [SystemMessage(content=SYSTEM_MESSAGE), *state["messages"]]
+            [SystemMessage(content=SYSTEM_MESSAGE), *state["messages"]],
+            config=config,
         )
         return {
             "messages": [response],

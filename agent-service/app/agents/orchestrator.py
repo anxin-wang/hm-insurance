@@ -1,6 +1,7 @@
 from typing import Literal
 
 from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command
@@ -16,6 +17,7 @@ from .subagent_insurance_advisor import  init_insurance_advisor
 # 1.路由节点
 async def route_node(
     state: InsuranceAgentState,
+    config: RunnableConfig,
 ) -> Command[Intent]:
     """意图识别节点，后续再完善"""
     # 1.获取active_workflow，也就是上一轮会话的工作流
@@ -27,7 +29,7 @@ async def route_node(
     context = f"上轮对话工作流:{previous_workflow}\n上轮对话AI回复:{previous_ai_message}"
     print(f"context:{context}")
     # 4.意图识别
-    result = await intent_router.route(state['messages'][-1].content, context)
+    result = await intent_router.route(state['messages'][-1].content, context, config)
 
     print(f"意图识别结果{result}")
 

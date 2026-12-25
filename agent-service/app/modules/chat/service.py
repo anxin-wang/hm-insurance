@@ -1,5 +1,6 @@
 from fastapi.sse import ServerSentEvent
 from langchain_core.messages import HumanMessage, AIMessage
+from langfuse.langchain import CallbackHandler
 from langgraph.graph.state import CompiledStateGraph
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,11 +10,13 @@ from app.modules.chat.schemas import ChatRequest
 from app.modules.chat_thread.exceptions import ChatThreadNotFoundError
 from app.modules.chat_thread.repository import ChatThreadRepository
 
+handler = CallbackHandler()
 logger = get_logger(__name__)
 class ChatService:
     def __init__(self, session: AsyncSession, agent: CompiledStateGraph):
         self.repository = ChatThreadRepository(session)
         self.agent = agent
+
 
     async def chat_stream(
         self,
@@ -32,7 +35,7 @@ class ChatService:
         # 2.1.消息输入
         _input = {"messages": [HumanMessage(content=request.message)]}
         # 2.2.会话ID
-        config = {"configurable": {"thread_id": str(request.thread_id)}}
+        config = {"configurable": {"thread_id": str(request.thread_id)},"callbacks":[handler]}
         context = InsuranceAgentContext(user_id=user_id)
 
 

@@ -3,6 +3,7 @@ from typing import Literal
 
 from langchain.chat_models import init_chat_model
 from langchain.messages import HumanMessage, SystemMessage
+from langchain_core.runnables import RunnableConfig
 from langgraph.constants import TAG_NOSTREAM
 
 from app.agents.schemas import RouteResult
@@ -39,7 +40,8 @@ class IntentRouter:
     async def route(
         self,
         message: str,
-        context: str
+        context: str,
+        config: RunnableConfig | None = None,
     ) -> RouteResult | str:
         # 1.简单寒暄优先使用规则处理
         social_intent = match_social_intent(message)
@@ -53,7 +55,7 @@ class IntentRouter:
                     SystemMessage(content=SYSTEM_PROMPT),
                     HumanMessage(f"历史对话信息：{context}\n用户本轮消息：{message}\n"),
                 ],
-                config={"tags": [TAG_NOSTREAM]},
+                config={**(config or {}), "tags": [TAG_NOSTREAM]},
             )
             logger.info("模型意图识别完成", route_result=result)
             return result
