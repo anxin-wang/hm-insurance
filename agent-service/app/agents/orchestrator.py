@@ -73,13 +73,13 @@ def find_previous_ai_message(messages: list[BaseMessage]) -> str:
 
 
 # 2.闲聊节点
-async def chitchat_node(state: InsuranceAgentState) -> dict:
-    return {"messages": [AIMessage("你好，今天想聊点什么？")]}
+# async def chitchat_node(state: InsuranceAgentState) -> dict:
+#     return {"messages": [AIMessage("你好，今天想聊点什么？")]}
 
 
 # 3.保险推荐节点
-async def recommendation_node(state: InsuranceAgentState) -> dict:
-    return {"messages": [AIMessage("保险推荐工作流暂未接入。")]}
+# async def recommendation_node(state: InsuranceAgentState) -> dict:
+#     return {"messages": [AIMessage("保险推荐工作流暂未接入。")]}
 
 
 # 4.理赔节点

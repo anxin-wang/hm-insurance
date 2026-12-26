@@ -1,10 +1,15 @@
 from pathlib import Path
 
+from dotenv import load_dotenv
 from pydantic import Field, computed_field, PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # 以当前文件为基准，找向上2级的父目录，也就是项目的根目录
 APP_ROOT = Path(__file__).resolve().parents[2]
+
+# pydantic-settings 只把 .env 读进 settings，不注入 os.environ；
+# Langfuse SDK 等直接读环境变量的库需要这一步
+load_dotenv(APP_ROOT / ".env")
 
 class EnvSettings(BaseSettings):
     """公共settings，配置.env文件位置"""
