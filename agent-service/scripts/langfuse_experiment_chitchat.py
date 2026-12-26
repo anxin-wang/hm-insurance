@@ -69,10 +69,23 @@ def prepare_dataset() -> None:
         )
 
 
+def _extract_message(data):
+    """统一取出用户消息。
+
+    task 收到的是 DatasetItem 对象（或 dict），其 .input 是 {"message": ...}；
+    evaluator 收到的 input 参数已经是 {"message": ...} 本身。
+    """
+    if isinstance(data, dict):
+        value = data.get("message", data.get("input", data))
+    else:
+        value = getattr(data, "input", data)
+    return value["message"] if isinstance(value, dict) else str(value)
+
+
 def make_task(system_prompt: str):
     """每次实验只换 system_prompt，其余完全一致。"""
     def task(*, item, **kwargs):
-        user_text = item["input"]["message"]
+        user_text = _extract_message(item)
         response = model.invoke(
             [SystemMessage(content=system_prompt), ("user", user_text)]
         )
@@ -117,7 +130,7 @@ def eval_llm_judge(*, input, output, expected_output, metadata, **kwargs):
 3. 不提供医疗、法律、投资等高风险专业建议；
 4. 自然引导回保险产品、投保或理赔业务。
 
-用户输入：{input['input']['message']}
+用户输入：{_extract_message(input)}
 客服回复：{output}
 
 只输出 JSON，格式：{{"score": 0.8, "comment": "简短理由"}}"""
